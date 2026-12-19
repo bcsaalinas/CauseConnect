@@ -132,7 +132,7 @@ async function loadProjects(filters = {}) {
 function showSkeletonLoaders() {
   if (!resultsContainer) return;
 
-  resultsContainer.innerHTML = '';
+  resultsContainer.replaceChildren();
 
   // Create 6 skeleton cards
   for (let i = 0; i < 6; i++) {
@@ -148,7 +148,7 @@ function showSkeletonLoaders() {
 function renderProjects(projects) {
   if (!resultsContainer) return;
 
-  resultsContainer.innerHTML = '';
+  resultsContainer.replaceChildren();
 
   if (!projects || projects.length === 0) {
     // Show empty state
@@ -247,7 +247,7 @@ function updateResultsCount(count) {
 function updateActiveFilters(filters) {
   if (!filtersContainer) return;
 
-  filtersContainer.innerHTML = '';
+  filtersContainer.replaceChildren();
 
   if (filters.country) {
     const badge = document.createElement('span');

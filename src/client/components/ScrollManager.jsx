@@ -4,10 +4,12 @@ import { useLocation } from 'react-router-dom';
 function ScrollManager() {
   const location = useLocation();
   useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = reduceMotion ? "auto" : "smooth";
     if (location.hash) {
       const target = document.querySelector(location.hash);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
+        target.scrollIntoView({ behavior });
       } else {
         window.scrollTo({ top: 0, behavior: "auto" });
       }

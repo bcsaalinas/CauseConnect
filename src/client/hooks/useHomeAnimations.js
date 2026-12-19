@@ -51,7 +51,7 @@ export function useHomeAnimations() {
     const heroTitle = containerRef.current.querySelector('.hero-title');
     if (heroTitle) {
       const text = heroTitle.textContent.trim();
-      heroTitle.innerHTML = '';
+      heroTitle.replaceChildren();
       
       const words = text.split(' ');
       words.forEach((word, i) => {

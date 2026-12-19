@@ -158,7 +158,7 @@ const GlobalGivingUI = {
     const { showSkeleton = false, emptyMessage = 'No projects found' } = options;
 
     // Clear container
-    container.innerHTML = '';
+    container.replaceChildren();
 
     if (showSkeleton) {
       // Show skeleton loaders

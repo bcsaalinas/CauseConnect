@@ -16,6 +16,11 @@ function ContactPage() {
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const handleBlur = (event) => {
+    const { name, value } = event.target;
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
@@ -26,8 +31,13 @@ function ContactPage() {
       return acc;
     }, {});
     setErrors(fieldErrors);
-    const hasErrors = Object.values(fieldErrors).some(Boolean);
-    if (hasErrors) return;
+    const firstInvalid = Object.keys(fieldErrors).find((field) => fieldErrors[field]);
+    if (firstInvalid) {
+      window.setTimeout(() => {
+        document.getElementById(firstInvalid)?.focus();
+      }, 0);
+      return;
+    }
 
     setStatus({ submitting: true, flash: null });
     try {
@@ -84,46 +94,94 @@ function ContactPage() {
                   </li>
                 </ul>
                 <div className="contact-social d-flex gap-3" data-animate="stagger" data-stagger-target=".social-card">
-                  <a href="#" className="social-card glass-panel tilt-card d-flex align-items-center justify-content-center" data-animate="magnet">
-                    FB
+                  <a href="https://www.facebook.com/" className="social-card glass-panel tilt-card d-flex align-items-center justify-content-center" data-animate="magnet" rel="noopener noreferrer" target="_blank">
+                    Facebook
                   </a>
-                  <a href="#" className="social-card glass-panel tilt-card d-flex align-items-center justify-content-center" data-animate="magnet">
-                    IG
+                  <a href="https://www.instagram.com/" className="social-card glass-panel tilt-card d-flex align-items-center justify-content-center" data-animate="magnet" rel="noopener noreferrer" target="_blank">
+                    Instagram
                   </a>
-                  <a href="#" className="social-card glass-panel tilt-card d-flex align-items-center justify-content-center" data-animate="magnet">
-                    TW
+                  <a href="https://x.com/" className="social-card glass-panel tilt-card d-flex align-items-center justify-content-center" data-animate="magnet" rel="noopener noreferrer" target="_blank">
+                    X
                   </a>
                 </div>
               </div>
             </div>
             <div className="col-lg-6 order-1 order-lg-2">
-              <form className="contact-form glass-panel p-4 p-md-5 fade-up reveal-mask" noValidate data-animate="float-card" onSubmit={handleSubmit}>
+              <form className="contact-form glass-panel p-4 p-md-5 fade-up reveal-mask" noValidate data-animate="float-card" onSubmit={handleSubmit} aria-labelledby="contact-form-title">
+                <h2 id="contact-form-title" className="h4 mb-3">Send a message</h2>
                 <div className={`contact-field ${errors.name ? "is-invalid" : ""}`}>
                   <label className="form-label" htmlFor="name">
                     Name
                   </label>
-                  <input name="name" type="text" className="form-control" id="name" placeholder="Full name" value={form.name} onChange={handleChange} />
-                  <small className="form-text invalid-feedback">{errors.name}</small>
+                  <input
+                    name="name"
+                    type="text"
+                    className="form-control"
+                    id="name"
+                    placeholder="Full name"
+                    value={form.name}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    autoComplete="name"
+                    enterKeyHint="next"
+                    required
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? "name-error" : undefined}
+                  />
+                  <small id="name-error" className="form-text invalid-feedback">{errors.name}</small>
                 </div>
                 <div className={`contact-field ${errors.email ? "is-invalid" : ""}`}>
                   <label className="form-label" htmlFor="email">
                     E-mail
                   </label>
-                  <input name="email" type="email" className="form-control" id="email" placeholder="email@example.com" value={form.email} onChange={handleChange} />
-                  <small className="form-text invalid-feedback">{errors.email}</small>
+                  <input
+                    name="email"
+                    type="email"
+                    className="form-control"
+                    id="email"
+                    placeholder="email@example.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    autoComplete="email"
+                    inputMode="email"
+                    enterKeyHint="next"
+                    spellCheck={false}
+                    autoCapitalize="none"
+                    required
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "email-error" : undefined}
+                  />
+                  <small id="email-error" className="form-text invalid-feedback">{errors.email}</small>
                 </div>
                 <div className={`contact-field ${errors.message ? "is-invalid" : ""}`}>
                   <label className="form-label" htmlFor="message">
                     Message
                   </label>
-                  <textarea name="message" className="form-control" id="message" rows="4" placeholder="Write your message..." value={form.message} onChange={handleChange}></textarea>
-                  <small className="form-text invalid-feedback">{errors.message}</small>
+                  <textarea
+                    name="message"
+                    className="form-control"
+                    id="message"
+                    rows="4"
+                    placeholder="Write your message..."
+                    value={form.message}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    enterKeyHint="send"
+                    required
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? "message-error" : undefined}
+                  ></textarea>
+                  <small id="message-error" className="form-text invalid-feedback">{errors.message}</small>
                 </div>
                 <button type="submit" className="btn btn-pill btn-pill-primary w-100" data-animate="magnet" disabled={status.submitting}>
-                  {status.submitting ? "Sending..." : "Submit"}
+                  {status.submitting ? "Sending..." : "Send message"}
                 </button>
                 {status.flash && (
-                  <div className={`contact-flash alert alert-${status.flash.type} mt-3 fade-up is-visible`}>
+                  <div
+                    className={`contact-flash alert alert-${status.flash.type} mt-3 fade-up is-visible`}
+                    role={status.flash.type === "danger" ? "alert" : "status"}
+                  >
                     {status.flash.message}
                   </div>
                 )}

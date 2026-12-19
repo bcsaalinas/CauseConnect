@@ -21,7 +21,14 @@ function SDGPage() {
             </div>
             <div className="col-lg-6 fade-up" data-animate-child data-animate="parallax-card" data-parallax="0.2">
               <div className="sdg-hero-visual glass-panel reveal-mask" data-animate="mask">
-                <img src="/images/sdgs.png" alt="Sustainable Development Goals" className="hero-visual img-fluid" />
+                <img
+                  src="/images/sdgs.png"
+                  alt="Sustainable Development Goals"
+                  className="hero-visual img-fluid"
+                  width="1650"
+                  height="1275"
+                  fetchPriority="high"
+                />
               </div>
             </div>
           </div>
@@ -37,7 +44,13 @@ function SDGPage() {
               <p className="mb-0">Our partners co-create urban initiatives that balance housing, green corridors, and inclusive transport so that every neighborhood thrives.</p>
             </article>
             <div className="story-media reveal-mask" data-animate="mask">
-              <img src="/images/Charity.jpg" alt="Volunteers supporting a community initiative" />
+              <img
+                src="/images/Charity.jpg"
+                alt="Volunteers supporting a community initiative"
+                width="6000"
+                height="4000"
+                loading="lazy"
+              />
             </div>
             <article className="story-card story-stat text-center text-lg-start" data-animate="mask">
               <span className="badge-soft d-inline-flex align-items-center px-3 py-1 text-uppercase small">impact signal</span>
@@ -88,12 +101,26 @@ function SDGPage() {
           <div className="row g-4 justify-content-center">
             <div className="col-md-6 fade-up">
               <div className="ratio ratio-16x9 glass-panel overflow-hidden reveal-mask" data-animate="mask">
-                <iframe src="https://www.youtube.com/embed/o08ykAqLOxk" title="What are the SDGs?" allowFullScreen></iframe>
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/o08ykAqLOxk"
+                  title="What are the SDGs?"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
               </div>
             </div>
             <div className="col-md-6 fade-up">
               <div className="ratio ratio-16x9 glass-panel overflow-hidden reveal-mask" data-animate="mask">
-                <iframe src="https://www.youtube.com/embed/enGJyhu6Xr0" title="The 17 Goals Explained" allowFullScreen></iframe>
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/enGJyhu6Xr0"
+                  title="The 17 Goals Explained"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
               </div>
             </div>
           </div>

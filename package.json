@@ -1,7 +1,10 @@
 {
   "name": "causeconnect-beta",
   "version": "1.0.0",
-  "description": "CauseConnect beta - Express + EJS + Bootstrap (sin DB, memoria).",
+  "description": "CauseConnect - React, Express, and MongoDB platform for connecting people with NGOs.",
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
   "scripts": {
     "start": "node server.js",

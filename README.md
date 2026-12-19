@@ -6,10 +6,9 @@
 
 ---
 
-## 🚀 Live Preview
+## Live Preview
 
-✨ **Check out the project here: (currently OUT OF SERVICE :(    )**  
-👉 [https://plankton-app-q5a3a.ondigitalocean.app](https://plankton-app-q5a3a.ondigitalocean.app)
+The previous DigitalOcean preview is offline. Follow [DEPLOY.md](./DEPLOY.md) to put the Node app, MongoDB, and API back online.
 
 ---
 
@@ -35,7 +34,7 @@ The goal is to make social participation simpler, more organized, and more effec
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
+- Node.js (v18 or higher)
 - MongoDB (running locally or a connection string)
 
 ### Installation
@@ -52,7 +51,7 @@ The goal is to make social participation simpler, more organized, and more effec
     ```
 
 3.  Set up environment variables:
-    Create a `.env` file in the root directory and add the following:
+    Copy `.env.example` to `.env` and fill in local values:
     ```env
     PORT=3000
     MONGODB_URI=mongodb://localhost:27017/causeconnect
@@ -68,13 +67,17 @@ The goal is to make social participation simpler, more organized, and more effec
 
 5.  Open your browser and visit `http://localhost:5173`.
 
-## 🚀 Deployment
+## Deployment
 
-To build the project for production:
+Build the client, then start the Express server:
 
 ```bash
+npm ci
 npm run build
+NODE_ENV=production npm start
 ```
+
+Production needs `MONGODB_URI`, `JWT_SECRET`, and `GLOBALGIVING_API_KEY`. See [DEPLOY.md](./DEPLOY.md) for the host, database, and health-check steps.
 
 
 ## 🧭 Front-end notes

@@ -54,12 +54,14 @@
 }
 
 .contact-field .invalid-feedback {
-  display: none;
+  display: block;
+  min-height: 1.25em;
+  visibility: hidden;
   color: #d92d20;
   font-size: 0.85rem;
 }
 .contact-field.is-invalid .invalid-feedback {
-  display: block;
+  visibility: visible;
 }
 
 .contact-field.is-invalid .form-control,
@@ -81,11 +83,13 @@
 }
 
 .contact-social .social-card {
-  width: 48px;
+  min-width: 48px;
   height: 48px;
-  border-radius: 50%;
+  padding: 0 0.9rem;
+  border-radius: 999px;
   font-weight: 600;
   color: var(--cc-accent-dark);
+  white-space: nowrap;
   transition: transform var(--cc-transition-base), box-shadow var(--cc-transition-base), background var(--cc-transition-base);
 }
 .contact-social .social-card:hover,
