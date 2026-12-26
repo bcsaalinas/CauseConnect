@@ -41,8 +41,15 @@ The production server listens on `PORT`, serves `public/dist`, and falls back to
 | `MONGODB_URI` | Atlas or other MongoDB connection string |
 | `JWT_SECRET` | Long random secret. Production refuses to start without it |
 | `GLOBALGIVING_API_KEY` | Server-side GlobalGiving key. Never expose it in client code |
+| `RATE_LIMIT_WINDOW_MS` | Optional. Rate-limit window in milliseconds. Default `900000` (15 minutes) |
+| `RATE_LIMIT_MAX` | Optional. Max API requests per IP per window. Default `300`. `/api/health` is exempt |
+| `AUTH_RATE_LIMIT_MAX` | Optional. Max login and signup attempts per IP per window. Default `20` |
+| `CONTACT_RATE_LIMIT_MAX` | Optional. Max contact-form posts per IP per window. Default `8` |
+| `PROXY_RATE_LIMIT_MAX` | Optional. Max GlobalGiving/Atlas proxy requests per IP per window. Default `120` |
 
 Copy `.env.example` for local development. Do not commit `.env`.
+
+The API returns HTTP 429 with a JSON body when a client exceeds these limits.
 
 ## Before the first public deploy
 

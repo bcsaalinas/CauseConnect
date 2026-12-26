@@ -16,6 +16,12 @@ import authRoutes from "./routes/authRoutes.js";
 import activityRoutes from "./src/routes/activityRoutes.js";
 import userRoutes from "./src/routes/userRoutes.js";
 import dashboardRoutes from "./src/routes/dashboardRoutes.js";
+import {
+  apiRateLimiter,
+  authRateLimiter,
+  contactRateLimiter,
+  proxyRateLimiter,
+} from "./src/middleware/rateLimit.js";
 
 const isProduction = process.env.NODE_ENV === "production";
 const app = express();
@@ -83,6 +89,13 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: "100kb" }));
+
+app.use("/api", apiRateLimiter);
+app.use("/api/auth/login", authRateLimiter);
+app.use("/api/auth/signup", authRateLimiter);
+app.use("/api/contact", contactRateLimiter);
+app.use("/api/gg", proxyRateLimiter);
+app.use("/api/atlas", proxyRateLimiter);
 
 app.get("/api/health", (_req, res) => {
   const mongoReady = mongoose.connection.readyState === 1;

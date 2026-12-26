@@ -28,6 +28,7 @@ The goal is to make social participation simpler, more organized, and more effec
 - **Frontend:** React, Vite, Bootstrap 5, GSAP
 - **Backend:** Node.js, Express.js, MongoDB, Mongoose
 - **Authentication:** JWT (JSON Web Tokens)
+- **API protection:** IP rate limits on `/api`, with tighter caps for login, signup, contact, and GlobalGiving proxy routes
 - **External APIs:** GlobalGiving API
 
 ## 🏁 Getting Started
