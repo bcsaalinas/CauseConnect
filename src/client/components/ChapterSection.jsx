@@ -20,7 +20,9 @@ function ChapterSection() {
                       src={step.image}
                       alt={step.alt}
                       className="chapter-img"
-                      loading="eager"
+                      loading="lazy"
+                      width="1200"
+                      height="900"
                     />
 
                   </div>

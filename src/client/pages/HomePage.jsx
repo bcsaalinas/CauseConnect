@@ -45,7 +45,14 @@ function HomePage() {
             <div className="col-12 col-md-6 col-xl-6 position-relative hero-visual-wrap">
               <div className="hero-media-inner">
                 <div className="hero-glass-panel glass-panel mx-auto">
-                  <img src="/images/logo.png" alt="Cause Connect logo" className="hero-visual hero-logo img-fluid" />
+                  <img
+                    src="/images/logo.png"
+                    alt="Cause Connect logo"
+                    className="hero-visual hero-logo img-fluid"
+                    width="500"
+                    height="500"
+                    fetchPriority="high"
+                  />
                 </div>
               </div>
             </div>

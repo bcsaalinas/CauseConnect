@@ -9,7 +9,7 @@ function Footer() {
         <div className="content-max">
           <div className="row gy-4 text-center text-md-start fade-up" data-animate="stagger">
             <div className="col-6 col-md-3">
-              <div className="footer-title">Explore</div>
+              <h2 className="footer-title h6">Explore</h2>
               <ul className="list-unstyled mb-0">
                 <li>
                   <Link to="/directory">Directory</Link>
@@ -18,12 +18,12 @@ function Footer() {
                   <Link to="/sdgs">SDGs</Link>
                 </li>
                 <li>
-                  <a href="#">Opportunities</a>
+                  <Link to="/directory">Opportunities</Link>
                 </li>
               </ul>
             </div>
             <div className="col-6 col-md-3">
-              <div className="footer-title">Company</div>
+              <h2 className="footer-title h6">Company</h2>
               <ul className="list-unstyled mb-0">
                 <li>
                   <a href="#">About</a>
@@ -37,7 +37,7 @@ function Footer() {
               </ul>
             </div>
             <div className="col-6 col-md-3">
-              <div className="footer-title">Support</div>
+              <h2 className="footer-title h6">Support</h2>
               <ul className="list-unstyled mb-0">
                 <li>
                   <a href="#">Help Center</a>
@@ -51,7 +51,7 @@ function Footer() {
               </ul>
             </div>
             <div className="col-6 col-md-3">
-              <div className="footer-title">Legal</div>
+              <h2 className="footer-title h6">Legal</h2>
               <ul className="list-unstyled mb-0">
                 <li>
                   <a href="#">Privacy Policy</a>

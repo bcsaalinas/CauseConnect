@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 function DashboardPage() {
+  useDocumentTitle('Dashboard');
   const navigate = useNavigate();
   const [user, setUser] = useState({ name: 'User', email: '', role: 'volunteer' });
   const [activeTab, setActiveTab] = useState('overview');
@@ -626,7 +628,7 @@ function DashboardPage() {
               >
                 {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </div>
-              <h4 className="mb-1">{user.name}</h4>
+              <h1 className="h4 mb-1">{user.name}</h1>
               <p className="text-muted small mb-2">{user.email}</p>
               <span className="badge bg-primary bg-opacity-10 text-primary mb-4 text-uppercase letter-spacing-1" style={{ fontSize: '0.7rem' }}>
                 {user.role}

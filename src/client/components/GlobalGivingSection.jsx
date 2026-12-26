@@ -67,7 +67,8 @@ function GlobalGivingCard({ project }) {
         <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn btn-pill btn-sm btn-outline-secondary">
           View project
         </a>
-        <button 
+        <button
+          type="button"
           className={`btn btn-pill btn-sm ${isBookmarked ? 'btn-primary-glow' : 'btn-outline-primary'}`}
           onClick={handleBookmark}
         >

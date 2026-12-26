@@ -9,6 +9,28 @@ const formatNumber = (value) => {
   return value.toLocaleString("en-US");
 };
 
+function createTimedSignal(controller, timeoutMs) {
+  if (typeof AbortSignal.any === "function" && typeof AbortSignal.timeout === "function") {
+    return {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(timeoutMs)]),
+      didTimeout: () => false,
+      clear: () => {},
+    };
+  }
+
+  let timedOut = false;
+  const timeoutId = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  return {
+    signal: controller.signal,
+    didTimeout: () => timedOut,
+    clear: () => window.clearTimeout(timeoutId),
+  };
+}
+
 function GlobalGivingCard({ project, initialBookmarked }) {
   const progress = Math.min(project.progress || 0, 100);
   const [isBookmarked, setIsBookmarked] = useState(initialBookmarked);
@@ -73,7 +95,8 @@ function GlobalGivingCard({ project, initialBookmarked }) {
         <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn btn-pill btn-sm btn-outline-secondary">
           View project
         </a>
-        <button 
+        <button
+          type="button"
           className={`btn btn-pill btn-sm ${isBookmarked ? 'btn-primary-glow' : 'btn-outline-primary'}`}
           onClick={handleBookmark}
         >
@@ -92,7 +115,9 @@ function GlobalGivingExplorer({ myBookmarks = [] }) {
   const updateFilters = (patch) => setFilters((prev) => ({ ...prev, ...patch }));
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const timed = createTimedSignal(controller, 12000);
+
     async function load() {
       setState((prev) => ({ ...prev, loading: true, error: "" }));
       const params = new URLSearchParams();
@@ -102,19 +127,23 @@ function GlobalGivingExplorer({ myBookmarks = [] }) {
       params.append("limit", "50");
 
       try {
-        const response = await fetch(`/api/gg/projects/directory?${params.toString()}`);
+        const response = await fetch(`/api/gg/projects/directory?${params.toString()}`, { signal: timed.signal });
         if (!response.ok) throw new Error("Unable to load projects");
         const data = await response.json();
-        if (!active) return;
         setState({ loading: false, error: "", projects: data.projects || [], total: data.total || 0 });
       } catch (error) {
-        if (!active) return;
+        if (timed.didTimeout() || error.name === "TimeoutError") {
+          setState({ loading: false, error: "The project search timed out. Try again.", projects: [], total: 0 });
+          return;
+        }
+        if (error.name === "AbortError") return;
         setState({ loading: false, error: error.message || "Unable to load projects.", projects: [], total: 0 });
       }
     }
     load();
     return () => {
-      active = false;
+      timed.clear();
+      controller.abort();
     };
   }, [debouncedQuery, filters.country, filters.theme]);
 
@@ -128,23 +157,31 @@ function GlobalGivingExplorer({ myBookmarks = [] }) {
           title="Verified Projects from GlobalGiving"
           description="Discover real-time projects making impact around the world. All projects are verified by GlobalGiving."
         />
-        <div className="gg-directory-controls glass-panel mb-4 p-4">
-          <div className="row g-3">
+        <search className="gg-directory-controls glass-panel mb-4 p-4">
+          <form className="row g-3" onSubmit={(event) => event.preventDefault()}>
             <div className="col-md-4">
-              <label className="form-label visually-hidden" htmlFor="gg-search">
+              <label className="form-label" htmlFor="gg-search">
                 Search projects
               </label>
               <input
                 id="gg-search"
-                type="text"
+                name="q"
+                type="search"
                 className="form-control"
                 placeholder="Search projects"
                 value={filters.q}
                 onChange={(e) => updateFilters({ q: e.target.value })}
+                enterKeyHint="search"
+                autoComplete="off"
               />
             </div>
             <div className="col-md-4">
+              <label className="form-label" htmlFor="gg-country">
+                Country
+              </label>
               <select
+                id="gg-country"
+                name="country"
                 className="form-select"
                 value={filters.country}
                 onChange={(e) => updateFilters({ country: e.target.value })}
@@ -158,7 +195,12 @@ function GlobalGivingExplorer({ myBookmarks = [] }) {
               </select>
             </div>
             <div className="col-md-3">
+              <label className="form-label" htmlFor="gg-theme">
+                Theme
+              </label>
               <select
+                id="gg-theme"
+                name="theme"
                 className="form-select"
                 value={filters.theme}
                 onChange={(e) => updateFilters({ theme: e.target.value })}
@@ -176,11 +218,11 @@ function GlobalGivingExplorer({ myBookmarks = [] }) {
                 Reset
               </button>
             </div>
-          </div>
-          <div className="text-muted small mt-3">
+          </form>
+          <div className="text-muted small mt-3" role="status">
             Showing {state.total} {state.total === 1 ? "project" : "projects"}
           </div>
-        </div>
+        </search>
 
         <div className="gg-projects-grid fade-up mt-4" data-animate="stagger-cards">
           {state.loading &&
@@ -362,6 +404,7 @@ function MexicanNgoCard({ org, initialBookmarked }) {
             <span className="text-muted small">No website</span>
           )}
           <button 
+            type="button"
             className={`btn btn-pill btn-sm ${isBookmarked ? 'btn-primary-glow' : 'btn-outline-primary'}`}
             onClick={handleBookmark}
           >
@@ -448,7 +491,7 @@ function DirectoryPage() {
     setFilters(initialFilters);
   }, [initialFilters]);
 
-  const fetchNgos = useCallback(async (activeFilters) => {
+  const fetchNgos = useCallback(async (activeFilters, signal) => {
     setState((prev) => ({ ...prev, loading: true, error: "" }));
     const params = new URLSearchParams();
     if (activeFilters.q) params.append("q", activeFilters.q);
@@ -456,7 +499,7 @@ function DirectoryPage() {
     if (activeFilters.location) params.append("location", activeFilters.location);
 
     try {
-      const response = await fetch(`/api/mexican-ngos?${params.toString()}`);
+      const response = await fetch(`/api/mexican-ngos?${params.toString()}`, { signal: signal.signal });
       if (!response.ok) throw new Error("Unable to load organizations");
       const data = await response.json();
       setState({
@@ -470,12 +513,23 @@ function DirectoryPage() {
         },
       });
     } catch (error) {
+      if (signal?.didTimeout?.() || error.name === "TimeoutError") {
+        setState((prev) => ({ ...prev, loading: false, error: "The organization search timed out. Try again." }));
+        return;
+      }
+      if (error.name === "AbortError") return;
       setState((prev) => ({ ...prev, loading: false, error: error.message || "Unable to load organizations" }));
     }
   }, []);
 
   useEffect(() => {
-    fetchNgos(filters);
+    const controller = new AbortController();
+    const timed = createTimedSignal(controller, 12000);
+    fetchNgos(filters, timed);
+    return () => {
+      timed.clear();
+      controller.abort();
+    };
   }, [filters, fetchNgos]);
 
   const handleSubmit = (event) => {
@@ -525,8 +579,8 @@ function DirectoryPage() {
             </div>
           </div>
 
-          <div className="directory-filter glass-panel fade-up" data-animate="float-card">
-            <form className="directory-form" onSubmit={handleSubmit} data-animate="stagger" data-stagger-target=".directory-input, .directory-submit">
+          <search className="directory-filter glass-panel fade-up" data-animate="float-card">
+            <form className="directory-form" action="/directory" method="get" onSubmit={handleSubmit} data-animate="stagger" data-stagger-target=".directory-input, .directory-submit">
               <div className="directory-form-row">
                 <label className="visually-hidden" htmlFor="directory-search">
                   Search by name or mission
@@ -534,11 +588,12 @@ function DirectoryPage() {
                 <input
                   id="directory-search"
                   className="form-control directory-input"
-                  type="text"
+                  type="search"
                   name="q"
                   placeholder="Search organizations..."
                   value={formState.q}
                   onChange={(e) => setFormState({ ...formState, q: e.target.value })}
+                  enterKeyHint="search"
                 />
 
                 <label className="visually-hidden" htmlFor="directory-cause">
@@ -547,6 +602,7 @@ function DirectoryPage() {
                 <select
                   className="form-select directory-input"
                   id="directory-cause"
+                  name="cause"
                   value={formState.cause}
                   onChange={(e) => setFormState({ ...formState, cause: e.target.value })}
                 >
@@ -564,6 +620,7 @@ function DirectoryPage() {
                 <select
                   className="form-select directory-input"
                   id="directory-location"
+                  name="location"
                   value={formState.location}
                   onChange={(e) => setFormState({ ...formState, location: e.target.value })}
                 >
@@ -593,7 +650,7 @@ function DirectoryPage() {
                 </button>
               </div>
             </form>
-          </div>
+          </search>
         </div>
       </section>
 

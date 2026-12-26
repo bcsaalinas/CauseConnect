@@ -17,6 +17,19 @@ function Header() {
     } else {
       setUser(null);
     }
+
+    const collapseEl = document.getElementById('navbarSupportedContent');
+    const toggler = document.querySelector('.navbar-toggler');
+    if (collapseEl?.classList.contains('show')) {
+      const Collapse = window.bootstrap?.Collapse;
+      if (Collapse) {
+        Collapse.getOrCreateInstance(collapseEl).hide();
+      } else {
+        collapseEl.classList.remove('show');
+      }
+    }
+    toggler?.setAttribute('aria-expanded', 'false');
+    setDropdownOpen(false);
   }, [location]);
 
   // Close dropdown when clicking outside
@@ -42,10 +55,10 @@ function Header() {
     <header>
       <div className="cc-header-shell">
         <div className="blur-blob hero-blob d-none d-md-block" aria-hidden="true"></div>
-        <nav className="navbar navbar-expand-md navbar-light cc-header cc-header-minimal sticky-top cc-header-glass">
+        <nav className="navbar navbar-expand-md navbar-light cc-header cc-header-minimal sticky-top cc-header-glass" aria-label="Primary">
           <div className="container-xl">
             <NavLink to="/" className="navbar-brand d-inline-block">
-              <img src="/images/logo.png" alt="Cause Connect" className="cc-brand-logo" />
+              <img src="/images/logo.png" alt="Cause Connect" className="cc-brand-logo" width="48" height="48" />
             </NavLink>
             <button
               className="navbar-toggler"
@@ -92,6 +105,8 @@ function Header() {
                       className="btn btn-link text-decoration-none d-flex align-items-center gap-2" 
                       type="button" 
                       onClick={() => setDropdownOpen(!dropdownOpen)}
+                      aria-expanded={dropdownOpen}
+                      aria-controls="account-menu"
                       style={{ color: 'var(--cc-text)', cursor: 'pointer' }}
                     >
                       <div 
@@ -101,13 +116,14 @@ function Header() {
                         {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                       </div>
                       <span className="d-none d-lg-inline fw-medium">{user.name}</span>
-                      <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" style={{ transition: 'transform 0.2s', transform: dropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+                      <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true" style={{ transition: 'transform 0.2s', transform: dropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
                         <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
                     </button>
                     
                     {dropdownOpen && (
                       <div 
+                        id="account-menu"
                         className="glass-card border-0 shadow-lg position-absolute end-0 mt-2"
                         style={{ 
                           minWidth: '200px',

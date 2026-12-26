@@ -3,6 +3,11 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font);
   background: linear-gradient(140deg, #f7fffb, #dff8f2, #f7fffb);
@@ -33,7 +38,7 @@ body {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.skip-link:focus {
+.skip-link:focus-visible {
   transform: translateX(0);
   opacity: 1;
   outline: 2px solid var(--cc-accent);
@@ -256,6 +261,7 @@ button {
   background: radial-gradient(120% 100% at 50% 0%, #f7fffb 0%, #ffffff 65%);
   color: var(--cc-text);
   position: relative;
+  overflow: hidden;
 }
 .hero-premium::before {
   /* subtle greenish glow behind title to keep focus */
@@ -699,7 +705,7 @@ button {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
   z-index: 1;
 }
 .hero-ambient__layer {
@@ -1179,17 +1185,30 @@ button {
   padding: 0 clamp(1.25rem, 4vw, 3rem);
 }
 
-.horizontal-showcase::-webkit-scrollbar {
-  height: 6px;
+.horizontal-showcase {
+  --scrollbar-thumb: #178f85;
+  --scrollbar-track: transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
 }
 
-.horizontal-showcase::-webkit-scrollbar-track {
-  background: transparent;
-}
+@supports not (scrollbar-color: auto) {
+  .horizontal-showcase {
+    scrollbar-width: auto;
+  }
 
-.horizontal-showcase::-webkit-scrollbar-thumb {
-  background: rgba(31, 182, 166, 0.3);
-  border-radius: 999px;
+  .horizontal-showcase::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .horizontal-showcase::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .horizontal-showcase::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
 }
 
 .horizontal-showcase .showcase-track {
@@ -1238,4 +1257,82 @@ button {
   align-items: center;
   justify-content: center;
   padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+html {
+  color-scheme: light;
+  scrollbar-color: #178f85 #f7fffb;
+  scrollbar-width: thin;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #06714f;
+  outline-offset: 3px;
+}
+
+.auth-shell {
+  min-height: 80vh;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+}
+
+.password-field__control {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.password-field__toggle {
+  justify-self: start;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+}
+
+.role-toggle {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.role-toggle .btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.role-toggle__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 2.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid rgba(15, 23, 42, 0.15);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.role-toggle__option.is-selected {
+  border-color: var(--cc-accent-darker);
+  background: color-mix(in srgb, var(--cc-accent) 16%, white);
+}
+
+.role-toggle__option input {
+  accent-color: var(--cc-accent-darker);
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    animation: none;
+  }
 }
