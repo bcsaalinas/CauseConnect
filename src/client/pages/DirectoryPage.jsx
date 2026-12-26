@@ -9,6 +9,28 @@ const formatNumber = (value) => {
   return value.toLocaleString("en-US");
 };
 
+function createTimedSignal(controller, timeoutMs) {
+  if (typeof AbortSignal.any === "function" && typeof AbortSignal.timeout === "function") {
+    return {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(timeoutMs)]),
+      didTimeout: () => false,
+      clear: () => {},
+    };
+  }
+
+  let timedOut = false;
+  const timeoutId = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  return {
+    signal: controller.signal,
+    didTimeout: () => timedOut,
+    clear: () => window.clearTimeout(timeoutId),
+  };
+}
+
 function GlobalGivingCard({ project, initialBookmarked }) {
   const progress = Math.min(project.progress || 0, 100);
   const [isBookmarked, setIsBookmarked] = useState(initialBookmarked);
@@ -94,7 +116,7 @@ function GlobalGivingExplorer({ myBookmarks = [] }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
+    const timed = createTimedSignal(controller, 12000);
 
     async function load() {
       setState((prev) => ({ ...prev, loading: true, error: "" }));
@@ -105,20 +127,22 @@ function GlobalGivingExplorer({ myBookmarks = [] }) {
       params.append("limit", "50");
 
       try {
-        const response = await fetch(`/api/gg/projects/directory?${params.toString()}`, { signal });
+        const response = await fetch(`/api/gg/projects/directory?${params.toString()}`, { signal: timed.signal });
         if (!response.ok) throw new Error("Unable to load projects");
         const data = await response.json();
         setState({ loading: false, error: "", projects: data.projects || [], total: data.total || 0 });
       } catch (error) {
+        if (timed.didTimeout() || error.name === "TimeoutError") {
+          setState({ loading: false, error: "The project search timed out. Try again.", projects: [], total: 0 });
+          return;
+        }
         if (error.name === "AbortError") return;
-        const message = error.name === "TimeoutError"
-          ? "The project search timed out. Try again."
-          : (error.message || "Unable to load projects.");
-        setState({ loading: false, error: message, projects: [], total: 0 });
+        setState({ loading: false, error: error.message || "Unable to load projects.", projects: [], total: 0 });
       }
     }
     load();
     return () => {
+      timed.clear();
       controller.abort();
     };
   }, [debouncedQuery, filters.country, filters.theme]);
@@ -475,7 +499,7 @@ function DirectoryPage() {
     if (activeFilters.location) params.append("location", activeFilters.location);
 
     try {
-      const response = await fetch(`/api/mexican-ngos?${params.toString()}`, { signal });
+      const response = await fetch(`/api/mexican-ngos?${params.toString()}`, { signal: signal.signal });
       if (!response.ok) throw new Error("Unable to load organizations");
       const data = await response.json();
       setState({
@@ -489,19 +513,23 @@ function DirectoryPage() {
         },
       });
     } catch (error) {
+      if (signal?.didTimeout?.() || error.name === "TimeoutError") {
+        setState((prev) => ({ ...prev, loading: false, error: "The organization search timed out. Try again." }));
+        return;
+      }
       if (error.name === "AbortError") return;
-      const message = error.name === "TimeoutError"
-        ? "The organization search timed out. Try again."
-        : (error.message || "Unable to load organizations");
-      setState((prev) => ({ ...prev, loading: false, error: message }));
+      setState((prev) => ({ ...prev, loading: false, error: error.message || "Unable to load organizations" }));
     }
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
-    fetchNgos(filters, signal);
-    return () => controller.abort();
+    const timed = createTimedSignal(controller, 12000);
+    fetchNgos(filters, timed);
+    return () => {
+      timed.clear();
+      controller.abort();
+    };
   }, [filters, fetchNgos]);
 
   const handleSubmit = (event) => {

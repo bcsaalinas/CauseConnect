@@ -1,0 +1,1 @@
+import{j as e}from"./index-B3ALe5kx.js";function r({eyebrow:a,title:s,description:t,align:n="center"}){return e.jsxs("div",{className:`section-heading text-${n} fade-up`,"data-animate":"stagger",children:[a&&e.jsx("p",{className:"eyebrow text-uppercase",children:a}),s&&e.jsx("h2",{"data-animate":"split-lines",children:s}),t&&e.jsx("p",{children:t})]})}export{r as S};
